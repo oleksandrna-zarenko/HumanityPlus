@@ -1,5 +1,4 @@
 <script>
-  import api from "../../shared/api";
   import common from "../../shared/common"
   import { Line } from 'vue-chartjs'
   import { getStyle } from '@coreui/coreui/dist/js/coreui-utilities'
@@ -127,13 +126,6 @@
           }
         })
       }
-    },
-    mounted () {
-      const daysBack = 90;
-      let url = `${api.BASE_URL}/${api.URL_METRICS}/portfolio/${daysBack}/days`;
-      this.axios.get(url).then((response) => {
-        this.render(response.data);
-      });
     }
   }
 </script>
