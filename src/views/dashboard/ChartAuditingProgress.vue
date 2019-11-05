@@ -32,14 +32,14 @@
           labels: labels,
           datasets: [
             {
-              label: this.$t('message.total'),
+              label: this.$t('message.total_findings'),
               backgroundColor: 'transparent',
               borderColor: totalStyle,
               pointHoverBackgroundColor: '#fff',
               data: totalData
             },
             {
-              label: this.$t('message.vulnerable'),
+              label: this.$t('message.findings_audited'),
               backgroundColor: hexToRgba(auditedStyle, 10),
               borderColor: auditedStyle,
               pointHoverBackgroundColor: '#fff',
