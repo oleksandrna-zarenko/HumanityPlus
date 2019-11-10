@@ -1,6 +1,6 @@
 <template>
   <div class="animated fadeIn">
-    <portfolio-widget-row />
+
   </div>
 </template>
 
@@ -10,10 +10,17 @@
   import PortfolioWidgetRow from "../../dashboard/PortfolioWidgetRow";
   import SeverityProgressBar from "../../components/SeverityProgressBar";
   import xssFilters from "xss-filters";
+  import EventBus from '../../../shared/eventbus';
 
   export default {
     components: {
       PortfolioWidgetRow
+    },
+    mounted() {
+      EventBus.$emit('addCrumb', 'my awesome project xx01');
+    },
+    destroyed() {
+      EventBus.$emit('crumble');
     }
   };
 </script>
