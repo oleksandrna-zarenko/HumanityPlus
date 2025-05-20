@@ -32,6 +32,7 @@ import EventBus from '../../../../shared/eventbus';
 import UserDetails from './UserDetails.vue';
 
 export default {
+  name: 'LdapUsersView',
   props: {
     header: String,
   },
@@ -41,10 +42,10 @@ export default {
   },
   mounted() {
     EventBus.$on(this.rowEvents.update, (index, row) => {
-      this.$refs.table.updateRow({ index: index, row: row });
+      this.$refs.table.updateRow({ index, row });
       this.$refs.table.expandRow(index);
     });
-    EventBus.$on(this.rowEvents.delete, (index, row) => {
+    EventBus.$on(this.rowEvents.delete, () => {
       this.refreshTable();
     });
   },
@@ -63,7 +64,7 @@ export default {
           title: this.$t('message.username'),
           field: 'username',
           sortable: false,
-          formatter(value, row, index) {
+          formatter(value) {
             return xssFilters.inHTMLData(common.valueWithDefault(value, ''));
           },
         },
@@ -71,7 +72,7 @@ export default {
           title: this.$t('admin.distinguished_name'),
           field: 'dn',
           sortable: false,
-          formatter(value, row, index) {
+          formatter(value) {
             return xssFilters.inHTMLData(common.valueWithDefault(value, ''));
           },
         },
@@ -79,7 +80,7 @@ export default {
           title: this.$t('admin.teams'),
           field: 'teams',
           sortable: false,
-          formatter(value, row, index) {
+          formatter(value) {
             return value
               ? xssFilters.inHTMLData(
                   common.valueWithDefault(value.length, '0'),
