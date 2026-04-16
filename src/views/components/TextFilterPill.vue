@@ -59,7 +59,7 @@
             size="sm"
             @click="applyFilter"
             :disabled="!tmpValue"
-            >Apply
+            >{{ $t('message.apply') }}
           </b-button>
         </div>
       </b-dropdown-form>
@@ -160,13 +160,14 @@ export default {
       }
     },
     applyFilter() {
-      if (!this.tmpValue) {
+      const trimmed = this.tmpValue ? this.tmpValue.trim() : '';
+      if (!trimmed) {
         return;
       }
 
       this.$emit('input', {
         operator: this.tmpOperator,
-        value: this.tmpValue,
+        value: trimmed,
       });
       this.$refs.dropdown.hide();
     },
@@ -179,33 +180,4 @@ export default {
 };
 </script>
 
-<style scoped>
-.filter-pill-wrapper {
-  display: inline-block;
-}
-
-.filter-pill-wrapper >>> .btn-outline-primary {
-  border-radius: 20px;
-}
-
-.filter-pill-form {
-  min-width: 280px;
-}
-
-.btn-filter-pill-clear {
-  line-height: 1;
-  border: none !important;
-  padding: 2px !important;
-  margin-left: 8px !important;
-  border-radius: 50%;
-}
-
-.btn-filter-pill-clear:hover {
-  background-color: rgba(255, 255, 255, 0.2) !important;
-  color: white !important;
-}
-
-.btn-filter-pill-clear:focus {
-  box-shadow: none !important;
-}
-</style>
+<style scoped src="./filter-pill.css"></style>
