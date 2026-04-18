@@ -1,89 +1,53 @@
 <template>
-  <div class="filter-pill-wrapper">
-    <b-dropdown
-      :id="`text-search-filter-pill-${fieldName}`"
-      class="filter-pill"
-      ref="dropdown"
-      size="sm"
-      variant="outline-primary"
-      no-caret
-      boundary="viewport"
-      @show="onDropdownShow"
-      @hide="onDropdownHide"
-    >
-      <template #button-content>
-        <div class="d-flex align-items-center">
-          <span v-if="!hasFilter">
-            <span
-              v-if="icon"
-              :class="['fa', icon, 'mr-1']"
-              aria-hidden="true"
-            ></span>
-            {{ fieldLabel }}
-          </span>
-          <span v-else>
-            <span
-              v-if="icon"
-              :class="['fa', icon, 'mr-1']"
-              aria-hidden="true"
-            ></span>
-            {{ fieldLabel }} <em>~</em>&nbsp;<strong class="filter-pill-value"
-              >"{{ value.value }}"</strong
-            >
-          </span>
+  <filter-pill-dropdown
+    ref="pill"
+    :field-name="fieldName"
+    :field-label="fieldLabel"
+    :icon="icon"
+    :has-filter="hasFilter"
+    @show="onDropdownShow"
+    @hide="onDropdownHide"
+    @clear="clearFilter"
+    @dismiss="$emit('dismiss')"
+  >
+    <template #value>~ "{{ value.value }}"</template>
 
-          <b-button
-            class="btn-filter-pill-clear"
-            v-if="hasFilter"
-            size="sm"
-            :title="$t('message.clear')"
-            :aria-label="$t('message.clear') + ' ' + fieldLabel"
-            @click.stop="clearFilter"
-          >
-            <span class="fa fa-times-circle" aria-hidden="true"></span>
-          </b-button>
-        </div>
-      </template>
-      <b-dropdown-form class="filter-pill-form pt-2 pb-2" @submit.stop.prevent>
-        <b-form-group class="mb-2">
-          <b-form-input
-            :id="`text-search-filter-pill-value-${fieldName}`"
-            ref="valueInput"
-            v-model="tmpValue"
-            :placeholder="$t('message.search') + '...'"
-            size="sm"
-            @keyup.enter="applyFilter"
-          ></b-form-input>
-        </b-form-group>
-        <b-form-group
-          :label="$t('message.search_in')"
-          label-size="sm"
-          class="mb-2"
-        >
-          <b-form-checkbox-group
-            v-model="tmpFields"
-            :options="fields"
-            stacked
-            size="sm"
-          ></b-form-checkbox-group>
-        </b-form-group>
-        <div class="d-flex justify-content-end">
-          <b-button
-            variant="primary"
-            size="sm"
-            @click="applyFilter"
-            :disabled="!tmpValue || tmpFields.length === 0"
-            >{{ $t('message.apply') }}
-          </b-button>
-        </div>
-      </b-dropdown-form>
-    </b-dropdown>
-  </div>
+    <b-form-group class="mb-2">
+      <b-form-input
+        :id="`text-search-filter-pill-value-${fieldName}`"
+        ref="valueInput"
+        v-model="tmpValue"
+        :placeholder="$t('message.search') + '...'"
+        size="sm"
+        @keyup.enter="applyFilter"
+      ></b-form-input>
+    </b-form-group>
+    <b-form-group :label="$t('message.search_in')" label-size="sm" class="mb-2">
+      <b-form-checkbox-group
+        v-model="tmpFields"
+        :options="fields"
+        stacked
+        size="sm"
+      ></b-form-checkbox-group>
+    </b-form-group>
+    <div class="d-flex justify-content-end">
+      <b-button
+        variant="primary"
+        size="sm"
+        @click="applyFilter"
+        :disabled="!tmpValue || tmpFields.length === 0"
+        >{{ $t('message.apply') }}
+      </b-button>
+    </div>
+  </filter-pill-dropdown>
 </template>
 
 <script>
+import FilterPillDropdown from '@/views/components/FilterPillDropdown.vue';
+
 export default {
   name: 'TextSearchFilterPill',
+  components: { FilterPillDropdown },
   props: {
     fieldName: {
       type: String,
@@ -105,9 +69,6 @@ export default {
       type: Object,
       default: () => null,
     },
-  },
-  beforeDestroy() {
-    this._destroying = true;
   },
   data() {
     return {
@@ -151,7 +112,7 @@ export default {
       });
     },
     open() {
-      this.$refs.dropdown.show();
+      this.$refs.pill.open();
     },
     onDropdownHide() {
       if (this.hasFilter) {
@@ -160,9 +121,6 @@ export default {
       } else {
         this.tmpFields = this.allFieldValues();
         this.tmpValue = '';
-        if (!this._destroying) {
-          this.$emit('dismiss');
-        }
       }
     },
     applyFilter() {
@@ -172,16 +130,14 @@ export default {
         fields: [...this.tmpFields],
         value: trimmed,
       });
-      this.$refs.dropdown.hide();
+      this.$refs.pill.hide();
     },
     clearFilter() {
       this.tmpFields = this.allFieldValues();
       this.tmpValue = '';
-      this.$refs.dropdown.hide();
+      this.$refs.pill.hide();
       this.$emit('input', null);
     },
   },
 };
 </script>
-
-<style scoped src="./filter-pill.css"></style>
